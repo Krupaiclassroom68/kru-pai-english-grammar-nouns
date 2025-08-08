@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plural Nouns – 2-Choice Quiz | Kru Pai Classroom</title>
+  <style>
+    :root{
+      --bg:#f7fbff;
+      --primary:#1976d2;
+      --accent:#ff8c00;
+      --text:#0f172a;
+      --ok:#16a34a;
+      --bad:#dc2626;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Noto Sans Thai',sans-serif;color:var(--text);background:linear-gradient(180deg,#e8f3ff, #fff)}
+    header{
+      background:linear-gradient(90deg,var(--primary),#42a5f5);
+      color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px
+    }
+    header .brand{font-weight:900;letter-spacing:.3px}
+    header .brand small{opacity:.95;font-weight:600}
+    main{max-width:900px;margin:24px auto;padding:0 16px}
+    .card{background:var(--card);border-radius:18px;box-shadow:0 6px 20px rgba(2,6,23,.08);padding:20px}
+    .title{font-size:clamp(22px,3vw,28px);margin:0 0 8px}
+    .muted{opacity:.8}
+
+    #start-screen input[type="text"]{
+      width:100%;padding:14px 16px;border:2px solid #cfe8ff;border-radius:14px;font-size:18px
+    }
+    .btn{cursor:pointer;border:none;border-radius:14px;padding:14px 18px;font-weight:800;font-size:18px}
+    .btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 16px rgba(255,140,0,.25)}
+    .btn.secondary{background:#e3f2fd;color:var(--primary)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    .quiz-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .pill{background:#e3f2fd;color:var(--primary);border-radius:999px;padding:8px 14px;font-weight:700}
+    .timer{background:#fff0e0;color:var(--accent)}
+    .question-box{margin-top:12px;border:2px dashed #e8eef9;border-radius:16px;padding:18px;text-align:center}
+    .prompt{font-size:clamp(20px,3vw,26px);font-weight:900}
+    .sub{font-size:14px;opacity:.8;margin-top:6px}
+    .choices{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
+    @media(min-width:560px){.choices{grid-template-columns:1fr 1fr}}
+    .choice{display:flex;align-items:center;gap:12px;border:2px solid #e6eaf5;border-radius:14px;padding:14px 16px;background:#fff;font-weight:800;font-size:18px;cursor:pointer;position:relative}
+    .choice:hover{border-color:#c5d7f6}
+    .choice.correct{border-color:var(--ok);background:#ecfdf5}
+    .choice.wrong{border-color:var(--bad);background:#fef2f2}
+    .tick,.cross{font-size:22px;position:absolute;right:12px}
+    .tick{color:var(--ok)}
+    .cross{color:var(--bad)}
+
+    .controls{display:flex;gap:10px;justify-content:space-between;margin-top:14px;align-items:center;flex-wrap:wrap}
+
+    #result-screen h2{font-size:clamp(24px,4vw,32px);margin:6px 0}
+    .score-badge{display:inline-block;background:linear-gradient(90deg,var(--accent),#ffb347);color:#fff;border-radius:14px;padding:10px 14px;font-weight:900}
+    .stats{margin-top:12px;display:flex;gap:12px;flex-wrap:wrap}
+    .stat{background:#f1f5ff;border-radius:14px;padding:10px 14px}
+    footer{margin-top:22px;opacity:.9;text-align:center;font-weight:700}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Kru Pai Classroom <small>• Plural Nouns – 2 Choices</small></div>
+    <div class="brand" style="font-size:14px">ธีมฟ้าส้ม · เวลาข้อละ 10 วิ</div>
+  </header>
+
+  <main>
+    <!-- Start Screen -->
+    <section id="start-screen" class="card">
+      <h1 class="title">เกมพหูพจน์ (Plural) แบบ 2 ตัวเลือก</h1>
+      <p class="muted">พิมพ์ชื่อเล่น แล้วกดเริ่มเกม เลือกคำพหูพจน์ที่ถูกต้องให้ทันเวลา!</p>
+      <label for="playerName" class="muted">ชื่อผู้เล่น</label>
+      <input id="playerName" type="text" placeholder="เช่น: Mint, Boss, Noon" />
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button id="btnStart" class="btn primary">เริ่มเกม</button>
+        <button id="btnHow" class="btn secondary" type="button">วิธีเล่น</button>
+      </div>
+      <div id="howto" style="display:none;margin-top:12px" class="muted">
+        • แต่ละข้อมีเวลา <b>10 วินาที</b><br>
+        • แตะเลือกพหูพจน์ที่ถูกต้อง (2 ตัวเลือก)<br>
+        • ระบบจะแสดงถูก/ผิดทันที แล้วไปข้อถัดไปอัตโนมัติ<br>
+        • จบเกมมีสรุปคะแนนและปุ่มกลับหน้าแรก
+      </div>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quiz-screen" class="card" style="display:none">
+      <div class="quiz-head">
+        <div class="pill" id="playerBadge">👤 ผู้เล่น: -</div>
+        <div class="pill">ข้อ <span id="qIdx">1</span>/<span id="qTotal">30</span></div>
+        <div class="pill timer">⏳ <span id="timer">10</span>s</div>
+        <div class="pill">คะแนน: <span id="score">0</span></div>
+      </div>
+      <div class="question-box">
+        <div class="prompt" id="prompt">—</div>
+        <div class="sub" id="subPrompt">เลือกพหูพจน์ที่ถูกต้อง</div>
+        <div class="choices" id="choices"></div>
+      </div>
+      <div class="controls">
+        <button id="btnBackHome1" class="btn secondary" type="button">ย้อนกลับหน้าแรก</button>
+        <div class="muted">Kru Pai Classroom</div>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="result-screen" class="card" style="display:none;text-align:center">
+      <div class="score-badge">ผลคะแนนของคุณ</div>
+      <h2 id="finalTitle">เยี่ยมมาก!</h2>
+      <p class="muted" id="finalName">ผู้เล่น: -</p>
+      <div class="stats">
+        <div class="stat">คะแนนรวม: <b id="finalScore">0</b>/<span id="finalTotal">30</span></div>
+        <div class="stat">เวลาต่อข้อ: 10 วิ</div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button id="btnRestart" class="btn primary">เล่นอีกครั้ง</button>
+        <button id="btnBackHome2" class="btn secondary">กลับหน้าแรก</button>
+      </div>
+      <footer>© Kru Pai Classroom</footer>
+    </section>
+  </main>
+
+  <script>
+    // ===== DATA (30 ข้อ) =====
+    const QUESTIONS = [
+      { prompt: 'cat', options: ['cats','cates'], answer: 0 },
+      { prompt: 'dogs', options: ['dog','dogs'], answer: 1 },
+      { prompt: 'bus', options: ['bus','buses'], answer: 1 },
+      { prompt: 'buses', options: ['bus','buses'], answer: 1 },
+      { prompt: 'child', options: ['childs','children'], answer: 1 },
+      { prompt: 'children', options: ['children','childrens'], answer: 0 },
+      { prompt: 'fish', options: ['fish','fishes'], answer: 0 },
+      { prompt: 'fishes', options: ['fish','fishes'], answer: 1 },
+      { prompt: 'mouse', options: ['mouses','mice'], answer: 1 },
+      { prompt: 'mice', options: ['mices','mice'], answer: 1 },
+      { prompt: 'woman', options: ['womans','women'], answer: 1 },
+      { prompt: 'women', options: ['women','womens'], answer: 0 },
+      { prompt: 'man', options: ['mans','men'], answer: 1 },
+      { prompt: 'men', options: ['men','mens'], answer: 0 },
+      { prompt: 'tooth', options: ['tooths','teeth'], answer: 1 },
+      { prompt: 'teeth', options: ['teeth','teeths'], answer: 0 },
+      { prompt: 'foot', options: ['foots','feet'], answer: 1 },
+      { prompt: 'feet', options: ['feet','feets'], answer: 0 },
+      { prompt: 'book', options: ['books','bookes'], answer: 0 },
+      { prompt: 'books', options: ['books','bookes'], answer: 0 },
+      { prompt: 'glass', options: ['glass','glasses'], answer: 1 },
+      { prompt: 'glasses', options: ['glasses','glass'], answer: 0 },
+      { prompt: 'box', options: ['boxs','boxes'], answer: 1 },
+      { prompt: 'boxes', options: ['box','boxes'], answer: 1 },
+      { prompt: 'baby', options: ['babys','babies'], answer: 1 },
+      { prompt: 'babies', options: ['babys','babies'], answer: 1 },
+      { prompt: 'leaf', options: ['leafs','leaves'], answer: 1 },
+      { prompt: 'leaves', options: ['leafs','leaves'], answer: 1 },
+      { prompt: 'sheep', options: ['sheep','sheeps'], answer: 0 },
+      { prompt: 'cars', options: ['car','cars'], answer: 1 },
+    ];
+
+    const $ = (sel)=>document.querySelector(sel);
+    const shuffle = (arr)=>arr.map(v=>({v, r:Math.random()})).sort((a,b)=>a.r-b.r).map(o=>o.v);
+
+    const startScreen = $('#start-screen');
+    const quizScreen = $('#quiz-screen');
+    const resultScreen = $('#result-screen');
+    const playerInput = $('#playerName');
+    const btnStart = $('#btnStart');
+    const btnHow = $('#btnHow');
+    const howto = $('#howto');
+
+    const playerBadge = $('#playerBadge');
+    const qIdxEl = $('#qIdx');
+    const qTotalEl = $('#qTotal');
+    const timerEl = $('#timer');
+    const scoreEl = $('#score');
+    const promptEl = $('#prompt');
+    const subPromptEl = $('#subPrompt');
+    const choicesEl = $('#choices');
+    const btnBackHome1 = $('#btnBackHome1');
+
+    const finalTitle = $('#finalTitle');
+    const finalName = $('#finalName');
+    const finalScore = $('#finalScore');
+    const finalTotal = $('#finalTotal');
+    const btnRestart = $('#btnRestart');
+    const btnBackHome2 = $('#btnBackHome2');
+
+    qTotalEl.textContent = QUESTIONS.length;
+    finalTotal.textContent = QUESTIONS.length;
+
+    let questions = [];
+    let current = 0;
+    let score = 0;
+    let timer = 10;
+    let tick = null;
+    let locked = false;
+    let name = '';
+
+    function show(el){el.style.display='block'}
+    function hide(el){el.style.display='none'}
+
+    btnHow.addEventListener('click', ()=>{
+      howto.style.display = howto.style.display==='none' ? 'block' : 'none';
+    });
+
+    btnStart.addEventListener('click', ()=>{
+      name = playerInput.value.trim() || 'Player';
+      startGame();
+    });
+
+    btnBackHome1.addEventListener('click', goHome);
+    btnBackHome2.addEventListener('click', goHome);
+    btnRestart.addEventListener('click', ()=>{ startGame(); });
+
+    function goHome(){
+      clearInterval(tick);
+      show(startScreen); hide(quizScreen); hide(resultScreen);
+      playerInput.focus();
+    }
+
+    function startGame(){
+      questions = shuffle([...QUESTIONS]);
+      current = 0; score = 0; timer = 10; locked = false;
+      scoreEl.textContent = score;
+      playerBadge.textContent = `👤 ผู้เล่น: ${name}`;
+      hide(startScreen); hide(resultScreen); show(quizScreen);
+      renderQuestion();
+      runTimer();
+    }
+
+    function runTimer(){
+      clearInterval(tick);
+      timer = 10; timerEl.textContent = timer;
+      tick = setInterval(()=>{
+        timer--;
+        timerEl.textContent = timer;
+        if(timer<=0){ timeUp(); }
+      },1000);
+    }
+
+    function timeUp(){
+      clearInterval(tick);
+      lockChoices();
+      [...choicesEl.children].forEach((btn, idx)=>{
+        if(idx === questions[current].answer){ btn.classList.add('correct'); btn.insertAdjacentHTML('beforeend','<span class="tick">✔</span>'); }
+      });
+      setTimeout(nextQuestion, 750);
+    }
+
+    function renderQuestion(){
+      const q = questions[current];
+      qIdxEl.textContent = current + 1;
+      promptEl.textContent = q.prompt;
+      subPromptEl.textContent = 'เลือกพหูพจน์ที่ถูกต้อง';
+      choicesEl.innerHTML = '';
+      q.options.forEach((opt, idx)=>{
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.innerHTML = `<span>${String.fromCharCode(65+idx)}.</span> ${opt}`;
+        btn.addEventListener('click', ()=> handleChoice(idx, btn));
+        choicesEl.appendChild(btn);
+      });
+      runTimer();
+    }
+
+    function lockChoices(){
+      locked = true;
+      [...choicesEl.children].forEach(b=>b.disabled = true);
+    }
+
+    function handleChoice(idx, btn){
+      if(locked) return; locked = true; clearInterval(tick);
+      const q = questions[current];
+      const isRight = idx === q.answer;
+      if(isRight){ score++; scoreEl.textContent = score; btn.classList.add('correct'); btn.insertAdjacentHTML('beforeend','<span class="tick">✔</span>'); }
+      else { btn.classList.add('wrong'); btn.insertAdjacentHTML('beforeend','<span class="cross">✖</span>');
+        [...choicesEl.children].forEach((b,j)=>{ if(j===q.answer){ b.classList.add('correct'); b.insertAdjacentHTML('beforeend','<span class="tick">✔</span>'); } });
+      }
+      lockChoices();
+      setTimeout(nextQuestion, 700);
+    }
+
+    function nextQuestion(){
+      current++;
+      if(current >= questions.length){
+        endGame();
+      } else {
+        locked = false;
+        renderQuestion();
+      }
+    }
+
+    function endGame(){
+      hide(quizScreen); show(resultScreen);
+      finalName.textContent = `ผู้เล่น: ${name}`;
+      finalScore.textContent = score;
+      if(score === questions.length) finalTitle.textContent = 'สุดยอด! ถูกหมดเลย ✨';
+      else if(score >= Math.ceil(questions.length*0.8)) finalTitle.textContent = 'เก่งมาก! ใกล้สมบูรณ์แล้ว 💪';
+      else finalTitle.textContent = 'เยี่ยม! ลองใหม่อีกครั้งนะ 😊';
+    }
+
+    window.addEventListener('load', ()=> playerInput.focus());
+  </script>
+</body>
+</html>
